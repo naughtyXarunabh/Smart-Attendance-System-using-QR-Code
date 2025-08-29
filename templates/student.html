@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Scanner</title>
+    <style>
+        body { font-family: Arial; margin: 20px; text-align: center; }
+        .form-group { margin: 15px 0; }
+        input { padding: 10px; width: 300px; }
+        button { padding: 10px 20px; background: #2196F3; color: white; border: none; cursor: pointer; }
+        #camera { width: 100%; max-width: 400px; }
+        #result { margin-top: 20px; }
+    </style>
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+</head>
+<body>
+    <h1>Student Scanner</h1>
+    <a href="/">← Back to Home</a>
+    
+    <div class="form-group">
+        <input type="text" id="student_name" placeholder="Your Name" required>
+    </div>
+    <div class="form-group">
+        <input type="text" id="student_id" placeholder="Student ID" required>
+    </div>
+    
+    <h2>Scan QR Code</h2>
+    <div id="qr-reader" style="width: 100%; max-width: 400px; margin: 0 auto;"></div>
+    <div id="result"></div>
+
+    <script>
+        function onScanSuccess(decodedText, decodedResult) {
+            const studentName = document.getElementById('student_name').value;
+            const studentId = document.getElementById('student_id').value;
+            
+            if (!studentName || !studentId) {
+                alert('Please enter your name and student ID first');
+                return;
+            }
+            
+            fetch('/mark_attendance', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    qr_data: decodedText,
+                    student_name: studentName,
+                    student_id: studentId
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('result').innerHTML = `
+                    <div style="padding: 20px; background: ${data.success ? '#d4edda' : '#f8d7da'}; 
+                         color: ${data.success ? '#155724' : '#721c24'}; border-radius: 5px;">
+                        ${data.message}
+                    </div>
+                `;
+                
+                if (data.success) {
+                    html5QrcodeScanner.clear();
+                }
+            });
+        }
+
+        function onScanFailure(error) {
+            // Handle scan failure
+        }
+
+        let html5QrcodeScanner = new Html5QrcodeScanner(
+            "qr-reader",
+            { fps: 10, qrbox: {width: 250, height: 250} },
+            false);
+        html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+    </script>
+</body>
+</html>

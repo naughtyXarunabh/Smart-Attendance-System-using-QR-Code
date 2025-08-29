@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Teacher Dashboard</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        .form-group { margin: 15px 0; }
+        input { padding: 10px; width: 300px; }
+        button { padding: 10px 20px; background: #4CAF50; color: white; border: none; cursor: pointer; }
+        #qr-result { margin-top: 20px; text-align: center; }
+    </style>
+</head>
+<body>
+    <h1>Teacher Dashboard</h1>
+    <a href="/">← Back to Home</a>
+    
+    <h2>Generate QR Code for Class</h2>
+    <form id="qr-form">
+        <div class="form-group">
+            <input type="text" id="class_name" placeholder="Class Name" required>
+        </div>
+        <div class="form-group">
+            <input type="text" id="teacher_name" placeholder="Teacher Name" required>
+        </div>
+        <button type="submit">Generate QR Code</button>
+    </form>
+    
+    <div id="qr-result"></div>
+
+    <script>
+        document.getElementById('qr-form').onsubmit = function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            formData.append('class_name', document.getElementById('class_name').value);
+            formData.append('teacher_name', document.getElementById('teacher_name').value);
+            
+            fetch('/generate_qr', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('qr-result').innerHTML = `
+                        <h3>QR Code for ${data.class_name}</h3>
+                        <img src="data:image/png;base64,${data.qr_code}" alt="QR Code">
+                        <p>Class ID: ${data.class_id}</p>
+                    `;
+                }
+            });
+        };
+    </script>
+</body>
+</html>
